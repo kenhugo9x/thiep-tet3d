@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><resources><string name="app_name">Thiệp Tết 3D</string><style name="App" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/son</item><item name="android:statusBarColor">@color/son</item><item name="android:navigationBarColor">@color/son</item></style><color name="son">#9c141b</color></resources>
