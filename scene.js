@@ -288,7 +288,7 @@ export function createWorld({ cv, r } = gfx()) {
     pet.forEach((p, i) => { const w = (a, m) => ((a % m) + m) % m; O.position.set(cam.position.x - 4.5 + w(p[0] + t * .7 * p[3] - cam.position.x, 9), w(p[1] - t * p[3] * 1.15, 13) - .5, p[2] + sin(t + p[4]) * .4); O.rotation.set(t * 2 * p[3] + p[4], t * 1.4 + p[4], 0); O.scale.set(1, .65, 1); O.updateMatrix(); petals.setMatrixAt(i, O.matrix) }); petals.instanceMatrix.needsUpdate = true;
   }
   return {
-    canvas: cv, shots,
+    canvas: cv, shots, scene: S,
     size(w, h) { r.setPixelRatio(1); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fm.uniforms.px.value = h / 900 },
     shadows(on) { sun.castShadow = on },
     flower(k) { const d = k == 'mai' ? ['#ffc31f', '#ffd84f'] : ['#f2587c', '#ff8fab']; blossom.color.set(d[0]); blossom.emissive.set(d[0]); petalM.color.set(d[1]); petalM.emissive.set(d[1]) },

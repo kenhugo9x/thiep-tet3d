@@ -1,15 +1,19 @@
 // Ba phim thêm: Phố hội, Ba miền, Trời xuân. Cùng chú dê, cùng nhịp 36 giây, khác khung cảnh.
 import { T, M, O, UP, add, grp, inst, stick, roof, person, goat, tree, lantern, lanternLine, bamboo, canvas, tex, tileTex, sp, cl, ss, mix, R, mats, reseed, SKYS, FIRES } from './scene.js';
+import { MORE } from './films2.js';
 const { sin, cos, PI, abs, floor } = Math, V = (...a) => new T.Vector3(...a);
 export const FILMS = [
   { id: 'lang-que', name: 'Làng quê', caps: f => [['Nêu cao đón gió đầu xuân', f == 'mai' ? 'Mai vàng nở rộ trước sân nhà mình' : 'Đào hồng nở thắm trước sân nhà mình'], ['Bếp hồng đỏ lửa canh khuya', 'Bánh chưng xanh gói tình quê ấm nồng'], ['Rộn ràng rối nước đình làng', 'Trống khua, dê nhảy, xuân sang rộn ràng']] },
   { id: 'pho-hoi', name: 'Phố hội', caps: () => [['Phố xưa rợp bóng đèn lồng', 'Dê con dạo bước giữa lòng mùa xuân'], ['Nhịp cầu ngói cũ nghiêng nghiêng', 'Nối người xa xứ về miền yêu thương'], ['Hoa đăng thả nhẹ trên sông', 'Gửi bao điều ước thắm hồng đầu năm']] },
   { id: 'ba-mien', name: 'Ba miền', caps: () => [['Vịnh xanh, đảo đá, buồm nâu', 'Dê con nhảy sóng mà đâu biết chồn'], ['Cố đô nắng trải sân rồng', 'Tà áo dài với nón hồng du xuân'], ['Miền Tây tấp nập ghe xuồng', 'Dưa xanh, mai thắm theo luồng nước xuân']] },
   { id: 'troi-xuan', name: 'Trời xuân', caps: () => [['Cánh diều chở gió lên cao', 'Dê con nhảy nhót lạc vào trời mây'], ['Nhà tranh lơ lửng lưng trời', 'Hoa xuân nở rộ, tiếng cười ngân vang'], ['Rồng bay uốn lượn tầng không', 'Chở dê đi hội giữa vòng sao đêm']] },
+  { id: 'tam-biet-2026', name: 'Tạm biệt 2026', title: 'Tạm biệt 2026', caps: () => [['Mười hai tờ lịch bay qua', 'Vui buồn năm cũ gói quà mang theo'], ['Chia tay bác Ngựa về trời', 'Cảm ơn năm cũ, tiếng cười còn vang'], ['Đồng hồ đếm ngược từng giây', 'Năm, bốn, ba, hai, một: ngày mới sang!', 18.4, 25.8]] },
+  { id: 'thu-phap', name: 'Thư pháp', font: 'tp', caps: () => [['Mực thơm giấy đỏ ngày xuân', 'Phúc về, Lộc tới, Thọ gần bên ta'], ['Cuộn thư trải lối dê đi', 'Mỗi bước chân nhỏ khắc ghi câu lành'], ['Bốn phương đóng dấu son tươi', 'An khang thịnh vượng, người người ấm êm', 18.2, 23]] },
+  { id: 'hoi-xuan', name: 'Hội xuân', caps: () => [['Vui xuân bịt mắt bắt dê', 'Dê cười khúc khích, chạy về phía nào?'], ['Kéo co trống giục vang trời', 'Bên nào cũng thắng, tiếng cười nở hoa'], ['Mai hoa cọc dựng chênh vênh', 'Dê theo lân nhảy nhẹ tênh giữa trời']] },
 ];
 const wood = '#7a4527', red = '#b3202a', gold = '#f0bf45', LC = ['#e02b22', '#f2a51f', '#2f9e8f', '#d8457f', '#7a4fc0', '#e8662a'];
-const glow = (c, e = .55) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: .6 });
-const sign = (s, w, h, bg = '#a81e25') => new T.MeshStandardMaterial({ roughness: .7, emissive: bg, emissiveIntensity: .12, map: tex(canvas(w, h, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = '#ffd866'; g.lineWidth = H * .05; g.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14); g.fillStyle = '#ffd866'; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = H * .62; do g.font = `700 ${p}px Charm, serif`; while (g.measureText(s).width > W - H * .5 && (p -= 2) > 10); g.fillText(s, W / 2, H * .54) })) });
+export const glow = (c, e = .55) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: .6 });
+export const sign = (s, w, h, bg = '#a81e25') => new T.MeshStandardMaterial({ roughness: .7, emissive: bg, emissiveIntensity: .12, map: tex(canvas(w, h, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.strokeStyle = '#ffd866'; g.lineWidth = H * .05; g.strokeRect(H * .07, H * .07, W - H * .14, H - H * .14); g.fillStyle = '#ffd866'; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = H * .62; do g.font = `700 ${p}px Charm, serif`; while (g.measureText(s).width > W - H * .5 && (p -= 2) > 10); g.fillText(s, W / 2, H * .54) })) });
 
 /* ---------- đồ vật ---------- */
 // lưới tham số f(u,v) -> [x,y,z]
@@ -20,7 +24,7 @@ function boat(p, x, y, z, L = 1.7, B = .7, c = '#8a4f2b', eyes = true) {
   add(g, ...surf((a, b) => { const u = (a * 2 - 1) * .93; return [u * L, top(u) - .1, (b * 2 - 1) * w(u) * .96] }, 20, 2, '#c99558'));
   for (const k of [-1, 1]) { const c1 = new T.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return V(u * L, top(u), k * w(u)) })); add(g, new T.TubeGeometry(c1, 24, .045, 6), '#5d2f1c'); if (eyes) { add(g, 'ball', '#fff', L * .74, .42, k * w(.74) * .98, .1, .08, .03, 0, k * -.45); add(g, 'ball', '#1c1210', L * .755, .42, k * (w(.74) * .98 + .025), .045, .045, .02) } } return g;
 }
-function pot(p, x, z, kind, s = 1, bl) { // chậu cây: quất, cúc, hoặc hoa Tết
+export function pot(p, x, z, kind, s = 1, bl) { // chậu cây: quất, cúc, hoặc hoa Tết
   const g = grp(p, x, 0, z); g.scale.setScalar(s); add(g, new T.CylinderGeometry(.42, .3, .5, 20), kind == 'quat' ? '#2f5fa8' : '#b5532f', 0, .25, 0); add(g, new T.TorusGeometry(.42, .05, 8, 24), kind == 'quat' ? '#dfe9f5' : '#c96a42', 0, .5, 0, 1, 1, 1, PI / 2);
   const a = [], b = [], n = kind == 'quat' ? 90 : 46; for (let i = 0; i < n; i++) { const h = R(), th = R(0, 6.28); if (kind == 'quat') { const r = (1 - h) * .62 + .08; a.push([cos(th) * r * R(.4, 1), .75 + h * 1.35, sin(th) * r * R(.4, 1), .15, .1, .15, R(0, 3), th, 0]); if (i % 2) b.push([cos(th) * r * 1.12, .72 + h * 1.25, sin(th) * r * 1.12, .085, .09, .085]) } else { const r = Math.sqrt(h) * .52, y = .95 - r * r * .9; b.push([cos(th) * r, y, sin(th) * r, .12, .09, .12]); a.push([cos(th) * r * 1.05, y - .16, sin(th) * r * 1.05, .14, .1, .14]) } }
   inst(g, 'low', '#3d7f3a', a); inst(g, 'low', kind == 'quat' ? '#ff9a1f' : bl, b); return g;
@@ -31,14 +35,14 @@ function house(p, x, z, i, w = 4) { // nhà phố cổ tường vàng
   const n = i % 2 ? 2 : 3; for (let k = 0; k < n; k++) { const X = (k - (n - 1) / 2) * w / (n + .2); add(g, 'box', '#3a1d14', X, 1.15, 1.31, .82, 1.85, .05); for (const s of [-1, 1]) add(g, 'box', sh, X + s * .5, 1.15, 1.42, .4, 1.85, .05, 0, s * .5); add(g, 'box', '#ffce73', X, 3.3, 1.31, .6, .95, .04).material = glow('#ffbd55', .35); for (const s of [-1, 1]) add(g, 'box', sh, X + s * .42, 3.3, 1.38, .3, .95, .05, 0, s * .4) }
   roof(g, w / 2 + .35, 1.9, 1.15, '#8a5138', 4.35, .1); if (i % 2) { const q = add(g, 'box', '#8a5138', 0, 2.42, 1.7, w, .09, .9, .28) } return g;
 }
-function karst(p, x, z, r, h, sd) { // đảo đá, đỉnh phẳng ở độ cao h
+export function karst(p, x, z, r, h, sd) { // đảo đá, đỉnh phẳng ở độ cao h
   reseed(sd); const g = grp(p, x, 0, z), a = [R(0, 6), R(0, 6), R(0, 6)], prof = v => mix(1.12, .72, v) - .12 * sin(v * 5);
   const [q, m] = surf((u, v) => { const t = u * 2 * PI, k = v > .8 ? (1 - v) / .2 : 1, V1 = Math.min(1, v / .8), rr = r * prof(V1) * k * (1 + .1 * sin(t * 3 + a[0] + V1 * 3) + .07 * sin(t * 7 + a[1]) + .05 * sin(V1 * 16 + t * 2)); return [cos(t) * rr, -.4 + V1 * (h + .4), sin(t) * rr] }, 40, 20, '#a3a89d'); m.roughness = 1; m.flatShading = true; add(g, q, m);
   const L = []; for (let i = 0; i < 26 + h * 7; i++) { const t = R(0, 6.28), v = R(.3, .98), rr = r * prof(v) * R(.95, 1.03), s = r * R(.12, .24); L.push([cos(t) * rr, v * h - .05, sin(t) * rr, s, s * .7, s]) } inst(g, 'low', '#4f8f4a', L); add(g, 'cyl', '#6fae52', 0, h - .02, 0, r * .74, .08, r * .74); return g;
 }
 function junk(p, x, z, s, c = '#b5602c') { const g = grp(p, x, 0, z); g.scale.setScalar(s); boat(g, 0, 0, 0, 2.4, .75, '#5f3320', false); [[-.95, 2.7, 1], [.25, 3.6, 1.25], [1.45, 2.3, .8]].forEach(([X, h, w]) => { add(g, 'cyl', '#4a2a1a', X, h / 2 + .3, 0, .05, h + .5, .05); const [q, m] = surf((u, v) => [X - w * .7 + u * w * 1.7 * (1 - .35 * v), .75 + v * h * .85 + u * .4 * v, .12 + sin(u * PI) * .28], 10, 8, c); add(g, q, m); for (let i = 1; i < 6; i++) add(g, 'box', '#6d3216', X + w * .08, .75 + i / 6 * h * .85, .32, w * 1.45 * (1 - .35 * i / 6), .03, .05) }); return g }
 function palm(p, x, z, h, sd) { reseed(sd); const g = grp(p, x, 0, z), ln = R(-.7, .7), pts = [0, .35, .7, 1].map(k => V(ln * k * k, h * k, 0)); add(g, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, .11, 7), '#8a6a48'); const l = [], top = pts[3]; for (let i = 0; i < 11; i++) { const a = i / 11 * 6.28 + R(-.2, .2), dr = R(.5, 1); let q = top; for (let k = 1; k <= 6; k++) { const b = top.clone().add(V(cos(a) * k * .33, .35 * sin(k * .55) - k * k * .034 * dr * 1.6, sin(a) * k * .33)); const m = stick(q, b, 1); m.multiply(new T.Matrix4().makeScale(.2 * (1.25 - k * .15), .62, .05)); l.push(m); q = b } } inst(g, 'ball', '#4d9444', l); for (let i = 0; i < 4; i++) add(g, 'ball', '#7da040', top.x + cos(i * 1.7) * .22, top.y - .2, sin(i * 1.7) * .22, .17) }
-function lady(p, x, z, c, ry = 0, s = 1) { const g = person(p, x, z, { robe: c, trim: '#fff6e2', hat: 'non', ry, s }); add(g.head, 'cap', '#2a1a16', 0, -.32, -.27, .17, .3, .09); return g }
+export function lady(p, x, z, c, ry = 0, s = 1) { const g = person(p, x, z, { robe: c, trim: '#fff6e2', hat: 'non', ry, s }); add(g.head, 'cap', '#2a1a16', 0, -.32, -.27, .17, .3, .09); return g }
 function lotusBig(p, x, z, s, c1 = '#f58ba6', c2 = '#ffd0dc') { const g = grp(p, x, 0, z); g.scale.setScalar(s); g.pt = []; for (let k = 0; k < 3; k++) for (let i = 0; i < 9; i++) { const a = grp(g, 0, .1, 0); a.rotation.y = i / 9 * 2 * PI + k * .35; const b = grp(a, .42 - k * .08, 0, 0); add(b, 'ball', k ? c2 : c1, 0, .55, 0, .1, .62, .27); b.k = k; g.pt.push(b) } add(g, 'cyl', '#f4c542', 0, .37, 0, .46, .7, .46); return g }
 function drumDong(p, x, y, z, s) { // trống đồng: mặt trống vẽ sao, vòng hoa văn, chim Lạc
   const face = tex(canvas(1024, 1024, (g, w) => { const c = w / 2; g.fillStyle = '#a8763a'; g.fillRect(0, 0, w, w); g.translate(c, c); g.strokeStyle = g.fillStyle = '#ffe09a'; g.lineWidth = 5; for (const r of [120, 150, 215, 235, 330, 350, 420, 440, 500]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke() } g.beginPath(); for (let i = 0; i < 28; i++) { const r = i % 2 ? 42 : 112, a = i / 28 * 2 * PI; g.lineTo(cos(a) * r, sin(a) * r) } g.fill(); for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * PI; g.beginPath(); g.arc(cos(a) * 182, sin(a) * 182, 9, 0, 7); g.stroke() } for (let i = 0; i < 12; i++) { g.save(); g.rotate(i / 12 * 2 * PI); g.translate(0, -282); g.beginPath(); g.moveTo(58, -4); g.lineTo(18, -10); g.quadraticCurveTo(0, -34, -26, -34); g.lineTo(-10, -8); g.lineTo(-58, 12); g.lineTo(-6, 12); g.quadraticCurveTo(14, 10, 20, 0); g.fill(); g.restore() } for (let i = 0; i < 72; i++) { g.save(); g.rotate(i / 72 * 2 * PI); g.beginPath(); g.moveTo(-14, -358); g.lineTo(0, -410); g.lineTo(14, -358); g.fill(); g.fillRect(-4, -490, 8, 42); g.restore() } }));
@@ -64,7 +68,7 @@ export function createFilm(kind, { cv, r }) {
   const skyLan = (cx, n, y0 = 0) => { reseed(61); const P = Array.from({ length: n }, () => [R(-7, 7), R(0, 16), R(-16, -4), R(.6, 1.1), R(0, 6)]), m = inst(S, new T.CylinderGeometry(.3, .21, .56, 10), new T.MeshBasicMaterial({ color: '#ffb052', toneMapped: false }), P.map(() => [0, -50, 0, 1, 1, 1])); m.castShadow = m.receiveShadow = false; return t => { const k0 = t - 22.5; m.visible = k0 > 0; if (k0 > 0) P.forEach((p, i) => { const y = k0 * p[3] * .95 - p[1] * .62 + y0; O.position.set(cx + p[0] + sin(t * .7 + p[4]) * .3, y > y0 ? y : -60, p[2]); O.rotation.set(0, 0, sin(t + p[4]) * .08); O.scale.setScalar(p[3]); O.updateMatrix(); m.setMatrixAt(i, O.matrix) }); m.instanceMatrix.needsUpdate = true } };
   const g = goat(S), warm = new T.PointLight('#ffb067', 0, 22, 1.3); S.add(warm);
 
-  const F = [, phoHoi, baMien, troiXuan][kind](), CX = F.cx; 
+  const F = MORE[kind] ? MORE[kind]({ S, blossom, lan, lanLine, hills, floor0, water, skyLan }) : [, phoHoi, baMien, troiXuan][kind](), CX = F.cx; 
 
   /* pháo hoa */
   const NB = 34, PP = 660, TAP = 8, N = NB * PP, fo = new Float32Array(N * 3), fd = new Float32Array(N * 3), fc = new Float32Array(N * 3), ft = new Float32Array(N), cols = ['#ffd45a', '#ff5648', '#ff8fb0', '#7fe3a0', '#fff1c4', '#8fc7ff']; reseed(41 + kind * 6);
@@ -207,7 +211,7 @@ export function createFilm(kind, { cv, r }) {
   const F0 = F;
 
   return {
-    canvas: cv, shots,
+    canvas: cv, shots, scene: S,
     size(w, h) { r.setPixelRatio(1); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); fm.uniforms.px.value = h / 900 },
     shadows(on) { sun.castShadow = on },
     flower(k) { const d = k == 'mai' ? ['#ffc31f', '#ffd84f'] : ['#f2587c', '#ff8fab']; blossom.color.set(d[0]); blossom.emissive.set(d[0]); petalM.color.set(d[1]); petalM.emissive.set(d[1]) },

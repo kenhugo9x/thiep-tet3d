@@ -10,19 +10,20 @@ const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); retur
 function wrap(s, max) { const out = []; for (const para of s.split('\n')) { let l = ''; for (const w of para.split(/\s+/)) { const n = l ? l + ' ' + w : w; if (l && g.measureText(n).width > max) { out.push(l); l = w } else l = n } out.push(l) } return out }
 function text(s, x, y, font, fill, edge, lw = 12) { g.font = font; g.lineJoin = 'round'; g.lineWidth = lw; g.strokeStyle = edge; g.strokeText(s, x, y); g.fillStyle = fill; g.fillText(s, x, y) }
 function fit(s, px, max, fam) { do g.font = `${fam.w} ${px}px ${fam.f}`; while (g.measureText(s).width > max && (px -= 2) > 22); return g.font }
+const FT = { be: { w: 600, f: '"Be Vietnam Pro", sans-serif', px: 42 }, tp: { w: 700, f: 'Charm, serif', px: 52 }, vt: { w: 700, f: '"Dancing Script", cursive', px: 54 } }; let font = 'be', fontSet = false; // kiểu chữ lời chúc
 const CH = { w: 700, f: 'Charm, serif' }, BV = { w: 600, f: '"Be Vietnam Pro", sans-serif' };
 function overlay() {
   const to = $('to').value.trim(), from = $('from').value.trim(), msg = $('msg').value.trim(); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const show = (a, b, fn) => { const o = ss(a, a + .5, t) * (1 - ss(b - .4, b, t)); if (o > 0) { g.save(); g.globalAlpha = o; g.translate(0, (1 - ss(a, a + .6, t)) * 26); fn(); g.restore() } };
   const day = ['#a3151b', '#fff6df'], cap = (a, b, l1, l2) => show(a, b, () => { text(l1, W / 2, 150, fit(l1, 66, 640, CH), ...day, 14); text(l2, W / 2, 222, fit(l2, 66, 640, CH), ...day, 14) });
-  show(.2, 4, () => { text('Tết Đinh Mùi 2027', W / 2, 128, fit('Tết Đinh Mùi 2027', 84, 650, CH), ...day, 16); if (to) { const s = 'Gửi ' + to; text(s, W / 2, 192, fit(s, 36, 620, BV), '#3a1512', '#fff6df', 10) } });
-  FILMS[film].caps(flower).forEach(([a, b], i) => cap(...[[7.2, 11.2], [12.8, 16.6], [18.2, 22]][i], a, b));
+  show(.2, 4, () => { const h = FILMS[film].title || 'Tết Đinh Mùi 2027'; text(h, W / 2, 128, fit(h, 84, 650, CH), ...day, 16); if (to) { const s = 'Gửi ' + to; text(s, W / 2, 192, fit(s, 36, 620, BV), '#3a1512', '#fff6df', 10) } });
+  FILMS[film].caps(flower).forEach(([a, b, s, e], i) => cap(...(s ? [s, e] : [[7.2, 11.2], [12.8, 16.6], [18.2, 22]][i]), a, b));
   show(26.6, 99, () => {
     const s = g.createLinearGradient(0, 0, 0, 640); s.addColorStop(0, '#0a0a2888'); s.addColorStop(.7, '#0a0a2840'); s.addColorStop(1, '#0a0a2800'); g.fillStyle = s; g.fillRect(0, -30, W, 670);
     text('Chúc Mừng Năm Mới', W / 2, 138, fit('Chúc Mừng Năm Mới', 86, 660, CH), '#ffd65c', '#7d1016', 14);
     let y = 200; if (to) { text('Gửi ' + to, W / 2, y, fit('Gửi ' + to, 36, 620, BV), '#ffffff', '#1a0f30cc', 8); y += 24 }
-    let px = 42, ls; do { g.font = `600 ${px}px ${BV.f}`; ls = wrap(msg, 610); for (let m = 600, k; m > 300 && (k = wrap(msg, m)).length == ls.length; m -= 10) ls = k } while (ls.length * px * 1.38 > 290 && (px -= 2) > 20);
-    ls.forEach((l, i) => { const o = ss(27.1 + i * .3, 27.7 + i * .3, t); if (o) { const a = g.globalAlpha; g.globalAlpha = a * o; text(l, W / 2, y + px * 1.1 + i * px * 1.38, `600 ${px}px ${BV.f}`, '#fff8e6', '#1a0f30cc', 8); g.globalAlpha = a } }); y += ls.length * px * 1.38;
+    const mf = FT[font], fs = p => `${mf.w} ${p}px ${mf.f}`; const nl = msg.split('\n').length; g.font = fs(32); const tho = nl > 1 && wrap(msg, 610).length == nl; let px = mf.px, ls; do { g.font = fs(px); ls = wrap(msg, 610); for (let m = 600, k; m > 300 && (k = wrap(msg, m)).length == ls.length; m -= 10) ls = k } while ((ls.length * px * 1.38 > 290 || tho && ls.length > nl) && (px -= 2) > 20);
+    ls.forEach((l, i) => { const o = ss(27.1 + i * .3, 27.7 + i * .3, t); if (o) { const a = g.globalAlpha; g.globalAlpha = a * o; text(l, W / 2, y + px * 1.1 + i * px * 1.38, fs(px), '#fff8e6', '#1a0f30cc', 8); g.globalAlpha = a } }); y += ls.length * px * 1.38;
     if (from) { const o = ss(28.8, 29.4, t); g.globalAlpha *= o; text(from, W / 2, y + 66, fit(from, 54, 600, CH), '#ffd65c', '#1a0f30cc', 8) }
   });
   const f = Math.max(1 - ss(0, .35, t), ss(DUR - .5, DUR, t)); if (f) { g.globalAlpha = f; g.fillStyle = '#a3151b'; g.fillRect(0, 0, W, H); g.globalAlpha = 1 }
@@ -45,12 +46,14 @@ function loop(now) {
 }
 
 /* ---- đổi phim: dựng cảnh lần đầu chọn, sau đó dùng lại ---- */
+let recent = []; // chỉ giữ 2 phim gần nhất trong bộ nhớ cho nhẹ máy
+const drop = w => w?.scene.traverse(o => { o.geometry?.dispose(); o.shadow?.map?.dispose(); if (o.isInstancedMesh) o.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.dispose() } });
 const worlds = [], wait = () => new Promise(r => setTimeout(r, 60));
 function tune() { world.shadows(!loop.q); if (loop.q) world.size(540, 960); else world.size(W, H) }
 async function pick(i) {
   if (rec || pick.busy) { $('m' + film).checked = true; return } pick.busy = 1; playing = false; if (src) { try { src.stop() } catch { } src = null }
   $('load').textContent = 'Đang dựng cảnh ' + FILMS[i].name + '…'; $('load').hidden = false; for (const b of document.querySelectorAll('[data-w]')) b.disabled = true; await wait();
-  try { const isNew = !worlds[i]; world = worlds[i] ||= i ? createFilm(i, gx) : createWorld(gx); film = i; tune(); world.flower(flower); world.clearTaps(); if (isNew) for (const a of [8, 14, 20]) world.render(a); if (sound) await audio() }
+  try { const isNew = !worlds[i]; world = worlds[i] ||= i ? createFilm(i, gx) : createWorld(gx); film = i; if (!fontSet) { font = FILMS[i].font || 'be'; document.querySelector(`[name=ft][value=${font}]`).checked = true } recent = [i, ...recent.filter(x => x != i)]; for (const x of recent.splice(2)) { drop(worlds[x]); worlds[x] = null } tune(); world.flower(flower); world.clearTaps(); if (isNew) for (const a of [8, 14, 20]) world.render(a); if (sound) await audio() }
   finally { pick.busy = 0; $('load').hidden = true; for (const b of document.querySelectorAll('[data-w]')) b.disabled = false }
 }
 /* ---- quay video ---- */
@@ -93,6 +96,7 @@ $('kinds').replaceChildren(...Object.keys(WISHES).map(k => { const b = document.
 for (const i of ['to', 'from', 'msg']) $(i).addEventListener('input', peek); $('msg').addEventListener('input', mark);
 document.querySelectorAll('[name=fl]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; flower = r.value; world?.flower(flower); if (world && !playing) draw() }));
 document.querySelectorAll('[name=film]').forEach(r => r.addEventListener('change', async () => { if (!r.checked || !world) return; await pick(+r.value); $('m' + film).checked = true; slow = cnt = 0; play(true, 0) }));
+document.querySelectorAll('[name=ft]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; font = r.value; fontSet = true; peek() }));
 $('play').onclick = () => play(!playing); $('again').onclick = () => { world.clearTaps(); play(true, 0) }; $('snd').onclick = async () => { sound = !sound; label(); if (sound) { await audio(); cue() } else if (gain) gain.gain.value = 0 };
 $('make').onclick = record; $('stop').onclick = () => rec?.cancel('Đã hủy quay.'); $('save').onclick = save; $('close').onclick = () => $('done').close(); $('done').addEventListener('close', () => { $('out').pause(); play(true, 0) });
 view.addEventListener('pointerdown', e => { if (!world) return; const b = view.getBoundingClientRect(); world.tapAt((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, t); if (!playing) play(true) });
@@ -100,7 +104,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { if 
 { const n = new Date(), d = Math.round((Date.UTC(2027, 1, 6) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5); $('days').textContent = d > 0 ? `Còn ${d} ngày nữa là mùng 1 Tết (6/2/2027).` : d > -10 ? 'Đang là Tết Đinh Mùi, gửi lời chúc thôi!' : 'Xuân Đinh Mùi 2027.' }
 
 async function start() {
-  await Promise.race([Promise.all(['700 60px Charm', '600 40px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Chúc Mừng Năm Mới ếộữ'))), new Promise(r => setTimeout(r, 5000))]).catch(() => { });
+  await Promise.race([Promise.all(['700 60px Charm', '700 50px "Dancing Script"', '600 40px "Be Vietnam Pro"'].map(f => document.fonts.load(f, 'Chúc Mừng Năm Mới ếộữ'))), new Promise(r => setTimeout(r, 5000))]).catch(() => { });
   try { gx = gfx(); await pick(+document.querySelector('[name=film]:checked').value) } catch (e) { $('load').hidden = false; $('load').textContent = 'Máy này chưa bật đồ họa 3D (WebGL). Bạn thử mở bằng Chrome hoặc Safari.'; console.error(e); return }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { t = 31; draw(); label() } else play(true, 0); requestAnimationFrame(loop);
 }
