@@ -13,7 +13,7 @@ import java.util.*;
 /** Vỏ Android: chạy web app từ assets (không cần mạng) và lưu video vào thư viện. */
 public class MainActivity extends Activity {
   static final String HOST = "thieptet.local";
-  static final String SITE = "https://kenhugo9x.github.io/thiep-tet3d/";
+  static final String[] SITES = {"https://raw.githubusercontent.com/kenhugo9x/thiep-tet3d/main/", "https://kenhugo9x.github.io/thiep-tet3d/"}; // nơi lấy bản mới, thử lần lượt
   static final java.util.concurrent.atomic.AtomicBoolean CHECKING = new java.util.concurrent.atomic.AtomicBoolean();
   volatile File live; volatile int bundled; long lastCheck; WebView web; File tmp; OutputStream out; boolean bad;
 
@@ -40,11 +40,11 @@ public class MainActivity extends Activity {
   }
   File root() { return new File(getFilesDir(), "web"); }
   InputStream open(String p) throws IOException { File d = live; if (p.contains("..")) throw new IOException(p); return d == null ? getAssets().open("www" + p) : new FileInputStream(new File(d, p)); }
-  /** Hỏi GitHub Pages xem có bản mới không, tải ngầm rồi báo cho trang. Không có mạng thì bỏ qua. */
+  /** Hỏi GitHub xem có bản mới không, tải ngầm rồi báo cho trang. Không có mạng thì bỏ qua. */
   void check() {
     if (System.currentTimeMillis() - lastCheck < 60000 || !CHECKING.compareAndSet(false, true)) return; lastCheck = System.currentTimeMillis();
     new Thread(new Runnable() { public void run() {
-      try { if (Updater.update(SITE, root(), bundled)) runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("window.onAppUpdate&&onAppUpdate()", null); } }); }
+      try { if (Updater.update(SITES, root(), bundled)) runOnUiThread(new Runnable() { public void run() { if (!isDestroyed()) web.evaluateJavascript("window.onAppUpdate&&onAppUpdate()", null); } }); }
       catch (Exception e) { /* để lần sau */ } finally { CHECKING.set(false); }
     } }).start();
   }

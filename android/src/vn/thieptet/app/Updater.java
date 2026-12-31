@@ -17,6 +17,10 @@ class Updater {
     if (l != null) for (File d : l) if (d.getName().matches("\\d{1,9}") && Integer.parseInt(d.getName()) > v) { v = Integer.parseInt(d.getName()); best = d; }
     return best;
   }
+  /** Nơi đầu lỗi thì thử nơi sau. */
+  static boolean update(String[] sites, File root, int bundled) throws Exception {
+    Exception last = null; for (String s : sites) try { return update(s, root, bundled); } catch (Exception e) { last = e; } throw last;
+  }
   static boolean update(String site, File root, int bundled) throws Exception {
     byte[] list = get(site + "update.txt?t=" + System.currentTimeMillis()); int v = version(list); File cur = current(root, bundled);
     if (v <= (cur == null ? bundled : Integer.parseInt(cur.getName()))) return false;
