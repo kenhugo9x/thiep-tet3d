@@ -1,5 +1,14 @@
 // Câu chúc soạn sẵn. to: tên người nhận gợi ý khi chọn chủ đề. Thêm câu mới chỉ cần thêm một dòng.
 export const WISHES = {
+  'Tất cả mọi người': { to: 'bà con ba miền và người xa quê', list: [
+    'Chúc bà con ba miền Bắc, Trung, Nam và anh chị em xa quê một năm mới bình an, mạnh khỏe, vạn sự như ý.',
+    'Bắc có đào hồng, Nam có mai vàng, miền Trung nặng nghĩa tình. Chúc cả ba miền đón Tết sum vầy, ấm no.',
+    'Dù ở Bắc, Trung, Nam hay nơi đất khách, mình vẫn chung một cái Tết. Chúc mọi người năm mới an vui, may mắn.',
+    'Gửi anh chị em đang làm ăn xa: Tết này về được hay chưa, chúc ai cũng mạnh khỏe, bình an, sớm ngày đoàn tụ.',
+    'Chúc bà con trong nước và kiều bào xa xứ năm Đinh Mùi an khang thịnh vượng, lòng luôn hướng về quê nhà.',
+    'Chúc người ở quê được mùa, người đi xa được việc, người buôn bán được khách. Ba miền cùng vui, cùng no đủ!',
+    'Bánh chưng ngoài Bắc, bánh tét trong Nam, dưa món miền Trung. Chúc khắp mọi nhà một cái Tết đủ đầy.',
+    'Năm mới chúc tất cả mọi người, dù quen hay lạ, gần hay xa, đều gặp điều lành và có thật nhiều niềm vui.'] },
   'Gia đình': { to: 'cả nhà thân yêu', list: [
     'Chúc cả nhà năm mới sum vầy, mạnh khỏe, trong ấm ngoài êm, tiếng cười đầy nhà.',
     'Năm Đinh Mùi, chúc nhà mình bình an, hòa thuận, vạn sự như ý.',
