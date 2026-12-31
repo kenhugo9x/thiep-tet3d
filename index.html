@@ -50,6 +50,7 @@ dialog video{display:block;height:min(56svh,520px);max-width:100%;margin:0 auto 
 <div><label for="msg">Lời chúc</label><textarea id="msg" maxlength="220">Chúc cả nhà năm mới sum vầy, mạnh khỏe, trong ấm ngoài êm, tiếng cười đầy nhà.</textarea></div>
 <div><span class="lb">Chọn câu chúc theo chủ đề</span><div class="row" id="kinds"></div><div id="wishes"></div></div>
 <div><label for="from">Người gửi</label><input type="text" id="from" maxlength="40" placeholder="Tên của bạn" autocomplete="off"></div>
+<fieldset><legend>Nhạc nền (chạm để nghe thử)</legend><div class="row" id="songs"></div></fieldset>
 <fieldset><legend>Kiểu chữ lời chúc</legend><div class="row"><label class="pick"><input type="radio" name="ft" id="t0" value="be" checked><span>Rõ nét</span></label><label class="pick"><input type="radio" name="ft" id="t1" value="tp"><span style="font:700 20px/1.1 Charm,serif">Thư pháp</span></label><label class="pick"><input type="radio" name="ft" id="t2" value="vt"><span style="font:700 20px/1.1 'Dancing Script',cursive">Viết tay</span></label></div></fieldset>
 <fieldset><legend>Hoa ngày Tết</legend><div class="row"><label class="pick"><input type="radio" name="fl" id="f1" value="dao" checked><span>Đào miền Bắc</span></label><label class="pick"><input type="radio" name="fl" id="f2" value="mai"><span>Mai miền Nam</span></label></div></fieldset>
 <div style="display:grid;gap:8px"><button type="button" id="make" data-w disabled>Tạo video để gửi</button><p class="sm">Video dài 36 giây, quay mất đúng 36 giây.</p><p id="note" role="status"></p></div>

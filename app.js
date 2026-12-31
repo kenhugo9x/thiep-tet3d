@@ -1,6 +1,8 @@
 import { createWorld, gfx, DUR } from './scene.js';
 import { createFilm, FILMS } from './films.js';
 import { makeMusic } from './music.js';
+import { SONGS, makeSong } from './songs.js';
+let song = 'auto'; const songOf = () => song != 'auto' ? song : ['cu', 'chacha', 'lang', 'decon', 'remix', 'hiphop', 'mualan'][film]; // mỗi phim một bài riêng
 import { WISHES } from './wishes.js';
 const $ = i => document.getElementById(i), W = 720, H = 1280;
 const view = $('view'), g = view.getContext('2d'); let world, gx, film = 0, t = 0, last = 0, playing = false, rec = null, flower = 'dao', slow = 0, cnt = 0;
@@ -33,7 +35,7 @@ function draw() { world.render(t); g.drawImage(world.canvas, 0, 0, W, H); overla
 /* ---- nhạc ---- */
 let ac, buf, gain, tap, src, sound = false;
 function wake() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); gain.connect(ac.destination); tap = ac.createMediaStreamDestination() } return ac.resume() } // iPhone chỉ cho bật tiếng ngay trong lúc bấm
-function audio() { wake(); if (audio.film !== film) { const [L, R] = makeMusic(44100, DUR, world.shots, film); buf = ac.createBuffer(2, L.length, 44100); buf.copyToChannel(L, 0); buf.copyToChannel(R, 1); audio.film = film } return ac.resume() }
+function audio() { wake(); const s = songOf(), key = film + s; if (audio.key !== key) { const [L, R] = s == 'cu' ? makeMusic(44100, DUR, world.shots, film) : makeSong(44100, DUR, world.shots, s); buf = ac.createBuffer(2, L.length, 44100); buf.copyToChannel(L, 0); buf.copyToChannel(R, 1); audio.key = key } return ac.resume() }
 function cue() { if (src) { try { src.stop() } catch { } src = null } if (!ac || !playing) return; gain.gain.value = sound ? .9 : 0; src = ac.createBufferSource(); src.buffer = buf; src.connect(gain); src.connect(tap); src.start(0, Math.min(t, DUR - .01)) }
 const label = () => { $('play').textContent = playing ? 'Tạm dừng' : 'Phát'; $('snd').textContent = sound ? 'Tắt nhạc' : 'Bật nhạc'; $('snd').setAttribute('aria-pressed', sound) };
 function play(on, at) { if (at != null) t = at; playing = on; last = performance.now(); cue(); label() }
@@ -97,6 +99,7 @@ for (const i of ['to', 'from', 'msg']) $(i).addEventListener('input', peek); $('
 document.querySelectorAll('[name=fl]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; flower = r.value; world?.flower(flower); if (world && !playing) draw() }));
 document.querySelectorAll('[name=film]').forEach(r => r.addEventListener('change', async () => { if (!r.checked || !world) return; await pick(+r.value); $('m' + film).checked = true; slow = cnt = 0; play(true, 0) }));
 document.querySelectorAll('[name=ft]').forEach(r => r.addEventListener('change', () => { if (!r.checked) return; font = r.value; fontSet = true; peek() }));
+for (const [v, n] of [['auto', 'Theo phim'], ...SONGS.map(s => [s.id, s.name]), ['cu', 'Êm đềm (bài cũ)']]) { const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'); l.className = 'pick'; r.type = 'radio'; r.name = 'song'; r.id = 's-' + v; r.value = v; r.checked = v == 'auto'; s.textContent = n; l.append(r, s); $('songs').append(l); r.onclick = async () => { if (rec || !world) return; song = v; sound = true; label(); wake().catch(() => { }); await new Promise(f => setTimeout(f, 40)); await audio(); if (song == v && !rec) play(true, 0) } } // chọn bài là nghe thử ngay từ đầu
 $('play').onclick = () => play(!playing); $('again').onclick = () => { world.clearTaps(); play(true, 0) }; $('snd').onclick = async () => { sound = !sound; label(); if (sound) { await audio(); cue() } else if (gain) gain.gain.value = 0 };
 $('make').onclick = record; $('stop').onclick = () => rec?.cancel('Đã hủy quay.'); $('save').onclick = save; $('close').onclick = () => $('done').close(); $('done').addEventListener('close', () => { $('out').pause(); play(true, 0) });
 view.addEventListener('pointerdown', e => { if (!world) return; const b = view.getBoundingClientRect(); world.tapAt((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2, t); if (!playing) play(true) });
