@@ -2,7 +2,7 @@ import { createWorld, gfx, DUR } from './scene.js';
 import { createFilm, FILMS } from './films.js';
 import { makeMusic } from './music.js';
 import { SONGS, makeSong } from './songs.js';
-let song = 'auto'; const songOf = () => song != 'auto' ? song : ['cu', 'chacha', 'lang', 'decon', 'remix', 'hiphop', 'mualan'][film]; // mỗi phim một bài riêng
+let song = 'auto'; const songOf = () => song != 'auto' ? song : ['cu', 'chacha', 'lang', 'decon', 'remix', 'hiphop', 'mualan', 'phepmau'][film]; // mỗi phim một bài riêng
 import { WISHES } from './wishes.js';
 const $ = i => document.getElementById(i), W = 720, H = 1280;
 const view = $('view'), g = view.getContext('2d'); let world, gx, film = 0, t = 0, last = 0, playing = false, rec = null, flower = 'dao', slow = 0, cnt = 0;
@@ -35,7 +35,7 @@ function draw() { world.render(t); g.drawImage(world.canvas, 0, 0, W, H); overla
 /* ---- nhạc ---- */
 let ac, buf, gain, tap, src, sound = false;
 function wake() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); gain.connect(ac.destination); tap = ac.createMediaStreamDestination() } return ac.resume() } // iPhone chỉ cho bật tiếng ngay trong lúc bấm
-function audio() { wake(); const s = songOf(), key = film + s; if (audio.key !== key) { const [L, R] = s == 'cu' ? makeMusic(44100, DUR, world.shots, film) : makeSong(44100, DUR, world.shots, s); buf = ac.createBuffer(2, L.length, 44100); buf.copyToChannel(L, 0); buf.copyToChannel(R, 1); audio.key = key } return ac.resume() }
+function audio() { wake(); const s = songOf(), key = film + s; if (audio.key !== key) { const [L, R] = s == 'cu' ? makeMusic(44100, DUR, world.shots, film % 7) : makeSong(44100, DUR, world.shots, s); buf = ac.createBuffer(2, L.length, 44100); buf.copyToChannel(L, 0); buf.copyToChannel(R, 1); audio.key = key } return ac.resume() }
 function cue() { if (src) { try { src.stop() } catch { } src = null } if (!ac || !playing) return; gain.gain.value = sound ? .9 : 0; src = ac.createBufferSource(); src.buffer = buf; src.connect(gain); src.connect(tap); src.start(0, Math.min(t, DUR - .01)) }
 const label = () => { $('play').textContent = playing ? 'Tạm dừng' : 'Phát'; $('snd').textContent = sound ? 'Tắt nhạc' : 'Bật nhạc'; $('snd').setAttribute('aria-pressed', sound) };
 function play(on, at) { if (at != null) t = at; playing = on; last = performance.now(); cue(); label() }

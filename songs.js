@@ -1,4 +1,4 @@
-// Sáu bài nhạc vui tự soạn, tổng hợp bằng code (không dùng bản thu có sẵn). Mọi bài đều bung điệp khúc đúng giây 26, lúc pháo hoa.
+// Các bài nhạc vui tự soạn, tổng hợp bằng code (không dùng bản thu có sẵn). Mọi bài đều bung điệp khúc đúng giây 26, lúc pháo hoa.
 // Nốt: 1..7 = đồ..si, 8 trở lên = quãng tám trên; "." ngân tiếp, "_" nghỉ. arr: i = dạo trống, 0-8 = câu nhạc, b = dồn trống.
 const lines = s => s.trim().split('\n').map(l => { const [c, m] = l.split('|'); return { c: +c, m: m.trim().split(/\s+/) } });
 export const SONGS = [
@@ -63,6 +63,16 @@ export const SONGS = [
 1|12 . 10 12 8 . 5 .
 5|9 . 10 9 12 . 9 .
 1|8 . 6 5 8 . 8 .`) },
+  { id: 'phepmau', name: 'Dê bông dưới trăng', n: 14, key: 64, magic: 1, arr: 'ii0123456701bb4567', lead: ['xylo', 12, .42], second: ['sao', 12, .16], comp: ['tranh', '__x_x___x_x___x_', .2], bass: ['upright', 'r_____r_f_____o_', .5],
+    dr: { kick: 'x_____x_x_______', clap: '____x_______x___', shaker: 'x_x_x_x_x_x_x_x_', bell: 'x_______x_______', conga: '___x__x____x__x_' }, mel: lines(`
+1|8 . 5 6 8 . 10 9
+6|8 . 6 5 6 . _ _
+4|6 . 8 9 8 . 6 5
+5|9 . 8 6 5 . _ _
+4|13 . 12 10 8 . 10 .
+5|12 . 10 9 12 . 9 .
+6|10 . 9 8 6 8 10 .
+1|8 9 10 12 8 . _ _`) },
 ];
 
 export function makeSong(rate, dur, shots, id) {
@@ -101,6 +111,7 @@ export function makeSong(rate, dur, shots, id) {
     if (k == first || c == '4' || k == G.n) hit(k * T, 'crash', k == G.n ? 1.2 : .7); if (c != 'b' && (G.arr[k + 1] == '4' || G.arr[k + 1] == '0') && k) for (const s of [12, 13, 14, 15]) hit(at(k, s), G.dr.cai ? 'cai' : G.dr.trong ? 'trong' : 'snare', .35 + (s - 12) * .15);
   });
   if (G.be) { const be = f => { const o = osc(f, [.4, .7, 1, .8, .9, .5, .3, .2]); return mk(.55, x => o(x, 1.06 - x * .22) * (.55 + .45 * sin(W * 11 * x)) * min(1, x * 40, (.55 - x) * 9)) }, a = be(330), b = be(415); [[1, 8, a], [3, 8, a], [5, 8, b], [13, 8, a], [20, 8, b]].forEach(([k, s, v]) => put(mus, at(k, s), v, .2, .6)) }
+  if (G.magic) { for (let i = 0; i < 26; i++) note(15.7 + i * .075, 'xylo', deg([1, 2, 3, 5, 6][i % 5] + 7 * floor(i / 5)) + (i > 14 ? 0 : 12) - (i > 20 ? 12 : 0), .7, .12 + .006 * i, .2 + i * .024); hit(17.7, 'crash', .9); hit(21.3, 'kick', 1.1); hit(21.3, 'crash', .5) } // tiếng lấp lánh lúc hóa hình
   if (G.count) { for (let i = 0; i < 5; i++) hit(21 + i, 'beep', 1.3); hit(26, 'beep2') }
   { const t0 = G.arr.indexOf('b') * T, l = 25.85 - t0, q = lp(); put(dru, t0, mk(l, x => { const r = rnd(); return (r - q(r, .6 - .5 * x / l)) * (x / l) ** 2 }), .22, .5) } // tiếng gió dâng
   const e = nb * T; hit(e, 'kick'); hit(e, 'crash', 1.2); if (G.dr.cai) hit(e, 'cai'); note(e, G.bass[0], low(1), .6, G.bass[2]); [1, 3, 5, 8, 10, 12, 15].forEach((d, i) => { note(e + i * .045, 'tranh', deg(d), 1, .3, .3 + i * .06); if (i < 4) note(e, G.lead[0], deg(d) + G.lead[1], .8, G.lead[2] * .6) });

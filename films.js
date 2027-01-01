@@ -1,6 +1,7 @@
 // Ba phim thêm: Phố hội, Ba miền, Trời xuân. Cùng chú dê, cùng nhịp 36 giây, khác khung cảnh.
 import { T, M, O, UP, add, grp, inst, stick, roof, person, goat, tree, lantern, lanternLine, bamboo, canvas, tex, tileTex, sp, cl, ss, mix, R, mats, reseed, SKYS, FIRES } from './scene.js';
 import { MORE } from './films2.js';
+import { MORE3 } from './films3.js';
 const { sin, cos, PI, abs, floor } = Math, V = (...a) => new T.Vector3(...a);
 export const FILMS = [
   { id: 'lang-que', name: 'Làng quê', caps: f => [['Nêu cao đón gió đầu xuân', f == 'mai' ? 'Mai vàng nở rộ trước sân nhà mình' : 'Đào hồng nở thắm trước sân nhà mình'], ['Bếp hồng đỏ lửa canh khuya', 'Bánh chưng xanh gói tình quê ấm nồng'], ['Rộn ràng rối nước đình làng', 'Trống khua, dê nhảy, xuân sang rộn ràng']] },
@@ -10,6 +11,7 @@ export const FILMS = [
   { id: 'tam-biet-2026', name: 'Tạm biệt 2026', title: 'Tạm biệt 2026', caps: () => [['Mười hai tờ lịch bay qua', 'Vui buồn năm cũ gói quà mang theo'], ['Chia tay bác Ngựa về trời', 'Cảm ơn năm cũ, tiếng cười còn vang'], ['Đồng hồ đếm ngược từng giây', 'Năm, bốn, ba, hai, một: ngày mới sang!', 18.4, 25.8]] },
   { id: 'thu-phap', name: 'Thư pháp', font: 'tp', caps: () => [['Mực thơm giấy đỏ ngày xuân', 'Phúc về, Lộc tới, Thọ gần bên ta'], ['Cuộn thư trải lối dê đi', 'Mỗi bước chân nhỏ khắc ghi câu lành'], ['Bốn phương đóng dấu son tươi', 'An khang thịnh vượng, người người ấm êm', 18.2, 23]] },
   { id: 'hoi-xuan', name: 'Hội xuân', caps: () => [['Vui xuân bịt mắt bắt dê', 'Dê cười khúc khích, chạy về phía nào?'], ['Kéo co trống giục vang trời', 'Bên nào cũng thắng, tiếng cười nở hoa'], ['Mai hoa cọc dựng chênh vênh', 'Dê theo lân nhảy nhẹ tênh giữa trời']] },
+  { id: 'ngua-hoa-de', name: 'Ngựa hóa Dê', title: 'Ngựa hóa Dê', caps: () => [['Ngựa vàng phi giữa đêm trăng', 'Đèn hồng, tuyết trắng, xuân đang gõ cửa', 5.4, 9.4], ['Vượt qua cổng nguyệt lung linh', 'Hóa thành dê nhỏ, bông xinh rạng ngời', 13.6, 18], ['Mã đáo thành công', 'Dê về như ý, cả nhà bình an', 21.6, 25.6]] },
 ];
 const wood = '#7a4527', red = '#b3202a', gold = '#f0bf45', LC = ['#e02b22', '#f2a51f', '#2f9e8f', '#d8457f', '#7a4fc0', '#e8662a'];
 export const glow = (c, e = .55) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: .6 });
@@ -56,7 +58,7 @@ export function createFilm(kind, { cv, r }) {
   const hemi = new T.HemisphereLight('#fff', '#b98a55', 1.5), sun = new T.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 11, bottom: -6, near: 1, far: 50 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; S.add(hemi, sun, sun.target);
   const skyM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() }, n: { value: 0 } }, ...SKYS }), sky = new T.Mesh(new T.SphereGeometry(150, 32, 16), skyM); sky.frustumCulled = false; sky.renderOrder = -9; S.add(sky);
   const disc = new T.Mesh(new T.CircleGeometry(6.4, 48), new T.MeshBasicMaterial({ color: '#f2603c', fog: false, transparent: true })); S.add(disc);
-  const cloudM = new T.MeshBasicMaterial({ color: '#fffaf0', fog: false }); reseed(23 + kind * 8); { const c = []; for (let i = 0; i < 9; i++) { const x = -6 + i * 10 + R(-3, 3), y = R(11, 17); for (const [a, b, s] of [[-2, 0, .8], [-.9, .45, 1.2], [.5, .3, 1], [1.7, 0, .75], [0, -.2, 1.9]]) c.push([x + a, y + b, -30, s * 1.5, s * (s > 1.5 ? .32 : .75), .3]) } const m = inst(S, 'low', cloudM, c); m.castShadow = m.receiveShadow = false }
+  let clouds; const cloudM = new T.MeshBasicMaterial({ color: '#fffaf0', fog: false }); reseed(23 + kind * 8); { const c = []; for (let i = 0; i < 9; i++) { const x = -6 + i * 10 + R(-3, 3), y = R(11, 17); for (const [a, b, s] of [[-2, 0, .8], [-.9, .45, 1.2], [.5, .3, 1], [1.7, 0, .75], [0, -.2, 1.9]]) c.push([x + a, y + b, -30, s * 1.5, s * (s > 1.5 ? .32 : .75), .3]) } const m = clouds = inst(S, 'low', cloudM, c); m.castShadow = m.receiveShadow = false }
   const blossom = new T.MeshStandardMaterial({ color: '#f2587c', emissive: '#f2587c', emissiveIntensity: .18, roughness: .8 }), petalM = new T.MeshStandardMaterial({ color: '#ff8fab', emissive: '#ff8fab', emissiveIntensity: .25, side: T.DoubleSide });
   const lits = LC.map(c => glow(c, .5)); let li = 0;
   const lan = (p, x, y, z, s) => { const g = lantern(p, x, y, z, s); g.children[0].material = lits[li++ % 6]; return g };
@@ -68,7 +70,7 @@ export function createFilm(kind, { cv, r }) {
   const skyLan = (cx, n, y0 = 0) => { reseed(61); const P = Array.from({ length: n }, () => [R(-7, 7), R(0, 16), R(-16, -4), R(.6, 1.1), R(0, 6)]), m = inst(S, new T.CylinderGeometry(.3, .21, .56, 10), new T.MeshBasicMaterial({ color: '#ffb052', toneMapped: false }), P.map(() => [0, -50, 0, 1, 1, 1])); m.castShadow = m.receiveShadow = false; return t => { const k0 = t - 22.5; m.visible = k0 > 0; if (k0 > 0) P.forEach((p, i) => { const y = k0 * p[3] * .95 - p[1] * .62 + y0; O.position.set(cx + p[0] + sin(t * .7 + p[4]) * .3, y > y0 ? y : -60, p[2]); O.rotation.set(0, 0, sin(t + p[4]) * .08); O.scale.setScalar(p[3]); O.updateMatrix(); m.setMatrixAt(i, O.matrix) }); m.instanceMatrix.needsUpdate = true } };
   const g = goat(S), warm = new T.PointLight('#ffb067', 0, 22, 1.3); S.add(warm);
 
-  const F = MORE[kind] ? MORE[kind]({ S, blossom, lan, lanLine, hills, floor0, water, skyLan }) : [, phoHoi, baMien, troiXuan][kind](), CX = F.cx; 
+  const F = MORE3[kind] ? MORE3[kind]({ S, g, clouds }) : MORE[kind] ? MORE[kind]({ S, blossom, lan, lanLine, hills, floor0, water, skyLan }) : [, phoHoi, baMien, troiXuan][kind](), CX = F.cx; 
 
   /* pháo hoa */
   const NB = 34, PP = 660, TAP = 8, N = NB * PP, fo = new Float32Array(N * 3), fd = new Float32Array(N * 3), fc = new Float32Array(N * 3), ft = new Float32Array(N), cols = ['#ffd45a', '#ff5648', '#ff8fb0', '#7fe3a0', '#fff1c4', '#8fc7ff']; reseed(41 + kind * 6);
@@ -76,7 +78,7 @@ export function createFilm(kind, { cv, r }) {
   const shots = []; for (let b = 0; b < NB - TAP; b++) { const t = b < 4 ? 26.4 + b * .45 : 28.3 + (b - 4) * .34, dx = (b % 2 ? 1 : -1) * R(.6, 5.6); shots.push([t, 62 + dx]); burst(b, CX + dx, R(9, 17), R(-17, -13), t) } for (let b = NB - TAP; b < NB; b++) burst(b, 0, -99, 0, -99);
   const fg = new T.BufferGeometry(); for (const [k, a, n] of [['position', fo, 3], ['d', fd, 3], ['c', fc, 3], ['s', ft, 1]]) fg.setAttribute(k, new T.BufferAttribute(a, n));
   const fm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, px: { value: 1 } }, ...FIRES }), fw = new T.Points(fg, fm); fw.frustumCulled = false; S.add(fw); let tap = 0; const dirty = () => { for (const k in fg.attributes) fg.attributes[k].needsUpdate = true };
-  reseed(99); const pet = Array.from({ length: 80 }, () => [R(0, 9), R(0, 13), R(-6, 7), R(.4, 1), R(0, 7)]), petals = inst(S, new T.CircleGeometry(.1, 7), petalM, pet.map(() => [0, 0, 0, 1, 1, 1])); petals.castShadow = false;
+  reseed(99); const pet = Array.from({ length: 80 }, () => [R(0, 9), R(0, 13), R(-6, 7), R(.4, 1), R(0, 7)]), petals = inst(S, new T.CircleGeometry(.1, 7), petalM, pet.map(() => [0, 0, 0, 1, 1, 1])); petals.castShadow = false; petals.visible = !F.noPetals;
 
   /* ---- đường đi của dê: 'run' [t0,t1,từ,đến], 'hop' thêm độ cao, 'fn' tự do ---- */
   const at = t => { let p = F.path[0][2], air = 0; for (const s of F.path) { if (t < s[0]) break; if (s[4] == 'fn') { p = s[5](Math.min(t, s[1])); air = 0; continue } const k = cl((t - s[0]) / (s[1] - s[0])), e = s[4] ? k : ss(0, 1, k) * .75 + k * .25; p = s[2].map((a, i) => mix(a, s[3][i], e)); air = 0; if (s[4] && k < 1) { p[1] += sin(k * PI) * s[4]; air = 1 } } return [...p, air] };
@@ -91,9 +93,9 @@ export function createFilm(kind, { cv, r }) {
     const night = ss(...F.night, t); let i = 0; while (i < SKY.length - 2 && SKY[i + 1][0] < t) i++; const a = SKY[i], b = SKY[i + 1], k = ss(a[0], b[0], t); c1.copy(a[1]).lerp(b[1], k); c2.copy(a[2]).lerp(b[2], k); c3.copy(a[3]).lerp(b[3], k);
     skyM.uniforms.a.value.copy(c1); skyM.uniforms.b.value.copy(c2); skyM.uniforms.n.value = night; S.fog.color.copy(c1); sun.color.copy(c3); sun.intensity = mix(a[4], b[4], k); hemi.intensity = mix(a[5], b[5], k); hemi.color.copy(c2).lerp(white, .6 - night * .25);
     F.hills?.forEach((h, i) => h.material.color.copy(h.base).multiplyScalar(1 - night * .82).lerp(c1, .15 + i * .2)); cloudM.color.set('#fffaf0').lerp(c1, .25 + night * .72);
-    const P = j => sp(F.cam, t, j); cam.position.set(P(1), P(2), P(3)); cam.lookAt(P(4), P(5), P(6)); sky.position.copy(cam.position); disc.position.set(cam.position.x * .86 + 4.6 + t * .1, 17 - t * .55, -80); disc.material.opacity = 1 - night; sun.position.set(P(4) + 7, P(5) + 12, 10); sun.target.position.set(P(4), P(5) - 2, 0); warm.position.set(mix(g.position.x + .5, CX, ss(24, 26, t)), P(5) + .6, 5.4); warm.intensity = 85 * Math.max(night, F.lamp?.(t) || 0);
+    const P = j => sp(F.cam, t, j); cam.position.set(P(1), P(2), P(3)); cam.lookAt(P(4), P(5), P(6)); sky.position.copy(cam.position); disc.position.set(cam.position.x * .86 + 4.6 + t * .1, 17 - t * .55, -80); disc.material.opacity = 1 - night; sun.position.set(P(4) + 7, P(5) + 12, 10); sun.target.position.set(P(4), P(5) - 2, 0); warm.position.set(mix(g.position.x + .5, CX, ss(24, 26, t)), P(5) + .6, 5.4); warm.intensity = 85 * (F.warm ?? 1) * Math.max(night, F.lamp?.(t) || 0);
     lits.forEach(m => m.emissiveIntensity = .35 + night * .75); mats['#e02b22{"emissive":"#ff3a14","emissiveIntensity":0.55}'].emissiveIntensity = .4 + night * 1.3;
-    goatAt(t); F.update(t, night, c1); fm.uniforms.t.value = t;
+    goatAt(t); F.update(t, night, c1, cam); fm.uniforms.t.value = t;
     const w = (a, m) => ((a % m) + m) % m, y0 = cam.position.y - 3; pet.forEach((p, i) => { O.position.set(cam.position.x - 4.5 + w(p[0] + t * .7 * p[3] - cam.position.x, 9), y0 + w(p[1] - t * p[3] * 1.15 - y0, 13) - .5, p[2] + sin(t + p[4]) * .4); O.rotation.set(t * 2 * p[3] + p[4], t * 1.4 + p[4], 0); O.scale.set(1, .65, 1); O.updateMatrix(); petals.setMatrixAt(i, O.matrix) }); petals.instanceMatrix.needsUpdate = true;
   }
 
